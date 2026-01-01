@@ -22,10 +22,12 @@ class ContactController extends Controller
     }
 
     public function store(Request $request): RedirectResponse {
-        $request->validate([
+        $validated = $request->validate([
             'name' => ['nullable', 'string', 'max:50', 'unique:contacts'],
-            'phonenumber' => ['required', 'string', 'regex:^(?:\+\d{1,3}|0)\d{2,12}$', 'unique:contacts'],
+            'phonenumber' => ['required', 'string', 'regex:/^(?:\+\d{1,3}|0)\d{2,12}$/', 'unique:contacts'],
         ]);
+
+        Contact::create($validated);
 
         return to_route('index');
     }
@@ -37,12 +39,14 @@ class ContactController extends Controller
     }
 
     public function update(Request $request, Contact $contact) {
-        $request->validate([
+        $validated = $request->validate([
             'name' => ['nullable', 'string', 'max:50', "unique:contacts,name,{$contact->id}"],
-            'phonenumber' => ['required', 'string', 'regex:^(?:\+\d{1,3}|0)\d{2,12}$', "unique:contacts,phonenumber,{$contact->id}"],
+            'phonenumber' => ['required', 'string', 'regex:/^(?:\+\d{1,3}|0)\d{2,12}$/', "unique:contacts,phonenumber,{$contact->id}"],
         ]);
 
-        return to_route('edit');
+        $contact->update($validated);
+
+        return to_route('edit', $contact);
     }
 
     public function destroy(Contact $contact) {
